@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Математика 1 — тренажёр пробного экзамена</title>
+<meta name="claude:search" content="Тренажёр пробного экзамена по математике: 40 случайных задач из банка в 200 вопросов, таймер на 60 минут, сетка быстрой навигации и разбор ошибок в конце. Светлая бежево-зелёная и тёмная темы, формулы отрисованы KaTeX. Работает на смартфоне и компьютере; похож на онлайн-тест или квиз.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{
+  --bg:#F7F1E5; --surface:#FCF9F1; --card:#FFFFFF; --text:#28332B; --muted:#5f6b57;
+  --accent:#53634C; --accent-strong:#28332B; --on-accent:#F7F1E5; --soft:#E1D8BC; --soft2:#EDE5CE;
+  --line:#CFCDAF; --ok:#53634C; --ok-bg:#DDE5D3; --bad:#9A4638; --bad-bg:#F2DAD3; --warn-bg:#EFE3BE;
+  --shadow:0 1px 2px rgba(40,51,43,.06),0 8px 24px rgba(40,51,43,.07);
+}
+:root[data-theme="dark"]{
+  --bg:#1C231E; --surface:#232D26; --card:#28332B; --text:#F2ECDD; --muted:#B8B99A;
+  --accent:#879477; --accent-strong:#B8B99A; --on-accent:#1C231E; --soft:#34413A; --soft2:#2F3B33;
+  --line:#46544A; --ok:#9DB08C; --ok-bg:#33463A; --bad:#E39A8B; --bad-bg:#4A2F2B; --warn-bg:#4A4528;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:.01em}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);padding:12px 20px;border-radius:999px;font-weight:600;transition:background .15s,transform .05s}
+.btn:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+:root[data-theme="dark"] .btn:hover{background:#9DB08C;border-color:#9DB08C}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.btn.ghost:hover{background:var(--soft2);border-color:var(--accent)}
+:root[data-theme="dark"] .btn.ghost:hover{background:var(--soft2)}
+.btn.small{padding:8px 14px;font-size:14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+
+/* setup */
+.setup{max-width:640px;margin:4vh auto 0;padding:28px 22px}
+.setup h1{font-size:clamp(24px,5vw,32px);font-weight:500;line-height:1.2}
+.setup .sub{color:var(--muted);margin:8px 0 22px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.pill{background:var(--soft);color:var(--text);padding:6px 12px;border-radius:999px;font-size:14px}
+.group{margin:20px 0}
+.group>.label{font-weight:600;margin-bottom:10px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.choice .box{display:block;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;height:100%;background:var(--surface);transition:border-color .15s,background .15s}
+.choice .box b{display:block;margin-bottom:2px}
+.choice .box span{font-size:13.5px;color:var(--muted);line-height:1.35;display:block}
+.choice input:checked+.box{border-color:var(--accent);background:var(--soft2);box-shadow:inset 0 0 0 1px var(--accent)}
+.choice input:focus-visible+.box{outline:3px solid var(--accent);outline-offset:2px}
+.notice{font-size:13.5px;color:var(--muted);background:var(--soft2);border-radius:14px;padding:10px 14px;margin-top:6px}
+.setup .start{width:100%;margin-top:10px;padding:15px;font-size:17px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;background:var(--soft);padding:6px 14px;border-radius:999px;min-width:96px;text-align:center}
+.timer.low{background:var(--bad-bg);color:var(--bad)}
+.prog{flex:1;min-width:140px}
+.prog .t{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.prog .track{height:6px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:3px}
+.prog .fill{height:100%;background:var(--accent);width:0;transition:width .25s}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:18px}
+.iconbtn:hover{border-color:var(--accent)}
+
+/* test layout */
+.layout{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+@media(min-width:900px){.layout{grid-template-columns:1fr 300px;align-items:start}.side{position:sticky;top:78px}}
+.q{padding:22px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.qnum{font-size:14px;color:var(--muted)}
+.src{background:var(--soft);padding:4px 12px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap}
+.qtext{font-size:18px;line-height:1.6;margin:0 0 16px;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:11px 14px;transition:border-color .12s,background .12s}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt .let{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:15px}
+.opt .txt{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.opt.sel{border-color:var(--accent);background:var(--soft2);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt.sel .let{background:var(--accent);color:var(--on-accent)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.ok .let{background:var(--ok);color:var(--on-accent)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt.bad .let{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.fb{margin-top:14px;padding:10px 14px;border-radius:14px;font-weight:600}
+.fb.ok{background:var(--ok-bg);color:var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--bad)}
+.warn{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--warn-bg);font-size:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.actions .grow{flex:1}
+.side{padding:16px}
+.side h3{font-size:15px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+@media(min-width:900px){.grid{grid-template-columns:repeat(5,1fr)}}
+.cell{aspect-ratio:1;min-height:36px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;font-size:14px;display:grid;place-items:center;position:relative;padding:0}
+.cell:hover{border-color:var(--accent)}
+.cell.answered{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.cell.skipped{background:var(--warn-bg);border-style:dashed;border-color:#a89a5e}
+.cell.right{background:var(--ok);color:var(--on-accent);border-color:var(--ok)}
+.cell.wrong{background:var(--bad);color:#fff;border-color:var(--bad)}
+.cell.current{outline:3px solid var(--text);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;border:1.5px solid var(--line);vertical-align:-2px;margin-right:4px}
+.legend .a{background:var(--accent);border-color:var(--accent)}
+.legend .s{background:var(--warn-bg);border:1.5px dashed #a89a5e}
+.legend .c{outline:2px solid var(--text);outline-offset:0;border-color:transparent}
+.sidebtns{display:grid;gap:8px;margin-top:14px}
+
+/* results */
+.res{padding:26px 22px;text-align:center}
+.score{font-size:clamp(44px,12vw,72px);font-weight:300;line-height:1}
+.score small{font-size:.38em;color:var(--muted);font-weight:500}
+.ring{--p:0;width:150px;height:150px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--soft) 0)}
+.ring>div{width:118px;height:118px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:30px;font-weight:600}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 12px}
+.chip{border:1.5px solid var(--line);background:var(--surface);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600}
+.chip.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.item{padding:16px 18px;margin-bottom:12px}
+.item .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.badge{padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.badge.skip{background:var(--warn-bg)}
+.item .ans{display:grid;gap:6px;margin-top:10px;font-size:15px}
+.ans .row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ans .k{color:var(--muted);min-width:116px;font-size:13.5px}
+.ans .v{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden}
+.ans .doc{color:var(--muted);font-size:13px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,26,22,.55);display:none;place-items:center;z-index:50;padding:16px}
+.modal.open{display:grid}
+.dlg{max-width:420px;width:100%;padding:24px}
+.dlg h3{font-size:19px;margin-bottom:8px}
+.dlg p{margin:0 0 18px;color:var(--muted)}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.hidden{display:none!important}
+.langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.langsw button{border:0;background:transparent;padding:8px 11px;font-weight:700;font-size:13px;letter-spacing:.03em}
+.langsw button.on{background:var(--accent);color:var(--on-accent)}
+.sm{display:none}
+@media(max-width:560px){.lg{display:none}.sm{display:inline}.bar .in{padding:8px 12px;gap:8px}.timer{font-size:18px;min-width:84px}.prog{order:5;flex-basis:100%}.q{padding:16px}.qtext{font-size:17px}}
+.katex{font-size:1.06em}
+.nomath .katex{display:none}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="card dlg">
+    <h3 id="mTitle"></h3><p id="mText"></p>
+    <div class="row"><button class="btn ghost small" id="mNo">Отмена</button><button class="btn small" id="mYes">Да</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" defer></script>
+<script>
+/* ===== Банк задач: 200 вопросов из документа «Тест_Мат1_формулы_с_ответами.pdf».
+   n — исходный номер в документе, q — условие, o — 5 вариантов (A–E) в порядке документа,
+   k — индекс верного варианта (0=A … 4=E) по эталону документа. ===== */
+const BANK = [{"n":1,"q":"Сарриус ережесі ... есептеуге қолданылады","o":["3-ші ретті анықтауышты","матрицаларды көбейтуді","дербес матрицаны","2-ші ретті анықтауышты","матрицаның рангасын"],"k":0},{"n":2,"q":"$n^2$ сандардан құралған $n$–жолы және $n$-бағаны бар квадраттық кесте түрінде берілген санды … дейді","o":["векторлар жүйесі","n-ші ретті анықтауыш","квадраттық матрица","кері матрица","сызықты теңдеулер жүйесі"],"k":1},{"n":3,"q":"$m$– жол және $n$- бағандарынан құралған тік бұрышты кесте түрінде берілген сандар жиынын … дейді","o":["3-ші ретті анықтауыш","векторлар жүйесі","$m\\times n$ өлшемді матрица","2-ші ретті анықтауыш","сызықты теңдеулер жүйесі"],"k":2},{"n":4,"q":"... түріндегі матрицаны бірлік матрица дейді","o":["$B=\\begin{pmatrix}1&0&0\\\\0&0&1\\\\0&0&0\\end{pmatrix}$","$C=\\begin{pmatrix}0&0&0\\\\0&0&0\\\\1&1&0\\end{pmatrix}$","$E=\\begin{pmatrix}1&0&0\\\\0&1&0\\\\0&0&1\\end{pmatrix}$","$A=\\begin{pmatrix}0&0&1\\\\0&0&1\\\\0&0&1\\end{pmatrix}$","$A=\\begin{pmatrix}1&1&1\\\\1&1&1\\\\1&1&1\\end{pmatrix}$"],"k":2},{"n":5,"q":"Егер $A$ және $B$ матрицалары үшін $AB=BA=E$ теңдігі орындалса, мұндағы $E$ – бірлік матрица, онда $B$ матрицасын .... деп аталады","o":["A матрицасының кері матрицасы","диагоналдық матрицасы","тіктөртбұрышты","анықтауышы","квадраттық матрица"],"k":0},{"n":6,"q":"Егер матрицаның ... болса, онда оны квадраттық матрица деп аталады.","o":["диагональ элементтері нөлге тең","диагональ элементтері бірге тең","барлық элементтері нөлге тең","барлық элементтері бірге тең","жол саны мен баған саны тең"],"k":4},{"n":7,"q":"Кері матрица ... матрица үшін бар болады","o":["тік төртбұрышты","айырықша","айырықша емес","үшбұрышты","нөлдік"],"k":2},{"n":8,"q":"Сызықты теңдеулер жүйесінің матрицалық түрде жазылуы","o":["$A+X=1$","$B=A^{-1}$","$AX=B$","$A=0$","$A-X=B$"],"k":2},{"n":9,"q":"$\\Delta=\\begin{vmatrix}1&0&-3\\\\2&-2&4\\\\-4&1&0\\end{vmatrix}$ анықтауышының $a_{23}$ элементінің $M_{23}$ минорын табыңыз","o":["$1$","$3$","$5$","$4$","$2$"],"k":0},{"n":10,"q":"$\\Delta=\\begin{vmatrix}1&0&-3\\\\2&-2&4\\\\-4&1&0\\end{vmatrix}$ анықтауышының $a_{31}$ элементінің $M_{31}$ минорын табыңыз","o":["$10$","$-6$","$24$","$-10$","$2$"],"k":1},{"n":11,"q":"$\\Delta=\\begin{vmatrix}4&0&2\\\\-1&2&-3\\\\1&3&0\\end{vmatrix}$ анықтауышының $a_{23}$ элементінің $M_{23}$ минорын табыңыз","o":["$12$","$17$","$21$","$15$","$18$"],"k":0},{"n":12,"q":"$\\Delta=\\begin{vmatrix}4&0&2\\\\-1&2&-3\\\\1&3&0\\end{vmatrix}$ анықтауышының $a_{31}$ элементінің $M_{31}$ минорын табыңыз","o":["$17$","$-5$","$-4$","$0$","$18$"],"k":2},{"n":13,"q":"$\\Delta=\\begin{vmatrix}-1&-2&4\\\\0&-4&1\\\\3&0&2\\end{vmatrix}$ анықтауышының $a_{23}$ элементінің $M_{23}$ минорын табыңыз","o":["$7$","$5$","$6$","$4$","$8$"],"k":2},{"n":14,"q":"$\\Delta=\\begin{vmatrix}-1&-2&4\\\\0&-4&1\\\\3&0&2\\end{vmatrix}$ анықтауышының $a_{31}$ элементінің $M_{31}$ минорын табыңыз","o":["$18$","$32$","$14$","$16$","$24$"],"k":2},{"n":15,"q":"$\\Delta=\\begin{vmatrix}2&-2&3\\\\3&2&0\\\\0&1&-1\\end{vmatrix}$ анықтауышының $a_{23}$ элементінің $M_{23}$ минорын табыңыз","o":["$4$","$6$","$2$","$5$","$3$"],"k":2},{"n":16,"q":"$\\Delta=\\begin{vmatrix}2&-2&3\\\\3&2&0\\\\0&1&-1\\end{vmatrix}$ анықтауышының $a_{31}$ элементінің $M_{31}$ минорын табыңыз","o":["$-6$","$-8$","$-4$","$-7$","$-5$"],"k":0},{"n":17,"q":"$\\Delta=\\begin{vmatrix}1&0&-3\\\\2&-2&4\\\\-4&1&0\\end{vmatrix}$ анықтауышының $a_{23}$ элементінің $A_{23}$ алгебралық толықтауышын табыңыз","o":["$-2$","$-1$","$-3$","$5$","$4$"],"k":1},{"n":18,"q":"$\\Delta=\\begin{vmatrix}1&0&-3\\\\2&-2&4\\\\-4&1&0\\end{vmatrix}$ анықтауышының $a_{31}$ элементінің $A_{31}$ алгебралық толықтауышын табыңыз","o":["$24$","$10$","$-6$","$-8$","$2$"],"k":2},{"n":19,"q":"$\\Delta=\\begin{vmatrix}4&0&2\\\\-1&2&-3\\\\1&3&0\\end{vmatrix}$ анықтауышының $a_{23}$ элементінің $A_{23}$ алгебралық толықтауышын табыңыз","o":["$17$","$-15$","$10$","$0$","$-12$"],"k":4},{"n":20,"q":"$\\Delta=\\begin{vmatrix}4&0&2\\\\-1&2&-3\\\\1&3&0\\end{vmatrix}$ анықтауышының $a_{31}$ элементінің $A_{31}$ алгебралық толықтауышын табыңыз","o":["$-4$","$17$","$-15$","$10$","$-7$"],"k":0},{"n":21,"q":"$\\Delta=\\begin{vmatrix}-1&-2&4\\\\0&-4&1\\\\3&0&2\\end{vmatrix}$ анықтауышының $a_{23}$ элементінің $A_{23}$ алгебралық толықтауышын табыңыз","o":["$-6$","$-8$","$-5$","$-4$","$-7$"],"k":0},{"n":22,"q":"$\\Delta=\\begin{vmatrix}-1&-2&4\\\\0&-4&1\\\\3&0&2\\end{vmatrix}$ анықтауышының $a_{31}$ элементінің $A_{31}$ алгебралық толықтауышын табыңыз","o":["$18$","$14$","$32$","$16$","$24$"],"k":1},{"n":23,"q":"$\\Delta=\\begin{vmatrix}2&-2&3\\\\3&2&0\\\\0&1&-1\\end{vmatrix}$ анықтауышының $a_{23}$ элементінің $A_{23}$ алгебралық толықтауышын табыңыз","o":["$-4$","$-2$","$-3$","$-5$","$-6$"],"k":1},{"n":24,"q":"$\\Delta=\\begin{vmatrix}2&-2&3\\\\3&2&0\\\\0&1&-1\\end{vmatrix}$ анықтауышының $a_{31}$ элементінің $A_{31}$ алгебралық толықтауышын табыңыз","o":["$-8$","$-4$","$-6$","$-7$","$-5$"],"k":2},{"n":25,"q":"$A=\\begin{pmatrix}2&3&0\\\\1&2&-5\\end{pmatrix}$, $B=\\begin{pmatrix}-4&5&7\\\\-7&6&-6\\end{pmatrix}$ матрицалары берілген. Табу керек: $2A+B$","o":["$\\begin{pmatrix}0&11&7\\\\-5&10&-16\\end{pmatrix}$","$\\begin{pmatrix}0&1&7\\\\8&4&-16\\end{pmatrix}$","$\\begin{pmatrix}0&1&7\\\\-5&10&-16\\end{pmatrix}$","$\\begin{pmatrix}1&11&7\\\\8&10&4\\end{pmatrix}$","$\\begin{pmatrix}1&11&7\\\\-5&2&4\\end{pmatrix}$"],"k":0},{"n":26,"q":"$A=\\begin{pmatrix}1&-2&3\\\\0&-3&2\\end{pmatrix}$, $B=\\begin{pmatrix}2&6&-9\\\\1&4&5\\end{pmatrix}$ матрицалары берілген. Табу керек: $3A+B$","o":["$\\begin{pmatrix}4&1&0\\\\1&5&1\\end{pmatrix}$","$\\begin{pmatrix}5&0&18\\\\2&-5&11\\end{pmatrix}$","$\\begin{pmatrix}5&0&0\\\\1&-5&11\\end{pmatrix}$","$\\begin{pmatrix}4&0&2\\\\1&-5&11\\end{pmatrix}$","$\\begin{pmatrix}5&0&2\\\\-1&-5&11\\end{pmatrix}$"],"k":2},{"n":27,"q":"$A=\\begin{pmatrix}2&-3&4\\\\-4&1&-5\\end{pmatrix}$, $B=\\begin{pmatrix}2&3&1\\\\2&-3&-1\\end{pmatrix}$ матрицалары берілген. Табу керек: $A+2B$","o":["$\\begin{pmatrix}6&0&2\\\\-8&-2&-3\\end{pmatrix}$","$\\begin{pmatrix}6&0&4\\\\0&-2&6\\end{pmatrix}$","$\\begin{pmatrix}6&3&6\\\\-8&2&7\\end{pmatrix}$","$\\begin{pmatrix}6&3&6\\\\0&-5&-7\\end{pmatrix}$","$\\begin{pmatrix}0&1&-3\\\\0&-2&4\\end{pmatrix}$"],"k":3},{"n":28,"q":"$A=\\begin{pmatrix}1&-2&3\\\\-1&3&-2\\end{pmatrix}$, $B=\\begin{pmatrix}1&3&-2\\\\2&-1&-3\\end{pmatrix}$ матрицалары берілген. Табу керек: $A+3B$","o":["$\\begin{pmatrix}4&7&-3\\\\5&0&-11\\end{pmatrix}$","$\\begin{pmatrix}4&7&-3\\\\5&6&7\\end{pmatrix}$","$\\begin{pmatrix}4&7&-3\\\\-7&0&7\\end{pmatrix}$","$\\begin{pmatrix}4&7&-3\\\\-7&0&-11\\end{pmatrix}$","$\\begin{pmatrix}-2&-11&9\\\\-7&6&7\\end{pmatrix}$"],"k":0},{"n":29,"q":"$A=\\begin{pmatrix}1&-4\\\\2&-2\\end{pmatrix}$, $B=\\begin{pmatrix}2\\\\-11\\end{pmatrix}$ матрицаларының $AB$ көбейтіндісін табу керек","o":["$\\begin{pmatrix}-42\\\\-18\\end{pmatrix}$","$\\begin{pmatrix}46\\\\26\\end{pmatrix}$","$\\begin{pmatrix}46\\\\-18\\end{pmatrix}$","$\\begin{pmatrix}-42\\\\26\\end{pmatrix}$","$\\begin{pmatrix}-6\\\\0\\end{pmatrix}$"],"k":1},{"n":30,"q":"$A=\\begin{pmatrix}1&-3\\\\4&5\\end{pmatrix}$, $B=\\begin{pmatrix}2\\\\3\\end{pmatrix}$ матрицаларының $AB$ көбейтіндісін табу керек","o":["$\\begin{pmatrix}11\\\\-7\\end{pmatrix}$","$\\begin{pmatrix}-7\\\\-7\\end{pmatrix}$","$\\begin{pmatrix}11\\\\23\\end{pmatrix}$","$\\begin{pmatrix}-7\\\\23\\end{pmatrix}$","$\\begin{pmatrix}-4\\\\27\\end{pmatrix}$"],"k":3},{"n":31,"q":"$A=\\begin{pmatrix}2&4\\\\4&1\\end{pmatrix}$, $B=\\begin{pmatrix}2\\\\1\\end{pmatrix}$ матрицаларының $AB$ көбейтіндісін табу керек","o":["$\\begin{pmatrix}8\\\\9\\end{pmatrix}$","$\\begin{pmatrix}0\\\\7\\end{pmatrix}$","$\\begin{pmatrix}8\\\\7\\end{pmatrix}$","$\\begin{pmatrix}0\\\\9\\end{pmatrix}$","$\\begin{pmatrix}12\\\\5\\end{pmatrix}$"],"k":0},{"n":32,"q":"$A=\\begin{pmatrix}2&3\\\\-4&5\\end{pmatrix}$, $B=\\begin{pmatrix}1\\\\6\\end{pmatrix}$ матрицаларының $AB$ көбейтіндісін табу керек","o":["$\\begin{pmatrix}16\\\\34\\end{pmatrix}$","$\\begin{pmatrix}16\\\\26\\end{pmatrix}$","$\\begin{pmatrix}20\\\\34\\end{pmatrix}$","$\\begin{pmatrix}20\\\\26\\end{pmatrix}$","$\\begin{pmatrix}5\\\\6\\end{pmatrix}$"],"k":3},{"n":33,"q":"$\\Delta=\\begin{vmatrix}1&0&-3\\\\2&-2&4\\\\-4&1&0\\end{vmatrix}$ анықтауышын есептеңіз","o":["$34$","$22$","$24$","$14$","$12$"],"k":3},{"n":34,"q":"$\\Delta=\\begin{vmatrix}4&0&2\\\\-1&2&-3\\\\1&3&0\\end{vmatrix}$ анықтауышын есептеңіз","o":["$22$","$15$","$18$","$26$","$17$"],"k":3},{"n":35,"q":"$\\Delta=\\begin{vmatrix}-1&-2&4\\\\0&-4&1\\\\3&0&2\\end{vmatrix}$ анықтауышын есептеңіз","o":["$62$","$-32$","$50$","$44$","$-22$"],"k":2},{"n":36,"q":"$\\Delta=\\begin{vmatrix}2&-2&3\\\\3&2&0\\\\0&1&-1\\end{vmatrix}$ анықтауышын есептеңіз","o":["$-1$","$-19$","$-7$","$-11$","$-12$"],"k":0},{"n":37,"q":"$\\begin{cases}x+2y=7\\\\4x-y=1\\end{cases}$ теңдеулер жүйесінің шешімін табу керек","o":["$x=3,\\ y=-2$","$x=0,\\ y=1$","$x=1,\\ y=3$","$x=-2,\\ y=3$","$x=2,\\ y=-3$"],"k":2},{"n":38,"q":"$\\begin{cases}2x+y=1\\\\x-2y=-2\\end{cases}$ теңдеулер жүйесінің шешімін табу керек","o":["$x=1,\\ y=3$","$x=0,\\ y=1$","$x=3,\\ y=-2$","$x=-2,\\ y=3$","$x=2,\\ y=-3$"],"k":1},{"n":39,"q":"$\\begin{cases}3x+2y=0\\\\4x+y=-5\\end{cases}$ теңдеулер жүйесінің шешімін табу керек","o":["$x=1,\\ y=3$","$x=0,\\ y=1$","$x=3,\\ y=-2$","$x=-2,\\ y=3$","$x=2,\\ y=-3$"],"k":3},{"n":40,"q":"$\\begin{cases}x+2y=-4\\\\4x+3y=-1\\end{cases}$ теңдеулер жүйесінің шешімін табу керек","o":["$x=1,\\ y=3$","$x=0,\\ y=1$","$x=-2,\\ y=3$","$x=2,\\ y=-3$","$x=3,\\ y=-2$"],"k":3},{"n":41,"q":"... вектор деп атайды","o":["бағытталған кесіндіні","үдеуді","жылдамдықты","ұзындығы бірге тең кесіндіні","түзуді"],"k":0},{"n":42,"q":"Коллинеар векторлар деп... айтады","o":["Бір немесе параллель түзулердің бойында жатқан векторларды","Бір түзудің бойында жатпайтын екі векторды","Қиылысатын түзулердің бойында жатқан векторларды","Бір жазықтықтың бойында жатқан векторларды","Қиылысатын түзулерді"],"k":0},{"n":43,"q":"Компланарлық векторлар деп ... айтады","o":["бір түзудің бойында жатпайтын векторларды","коллинеарлық векторларды","кез келген түзуде жатқан векторларды","қарама-қарсы бағытталған екі векторды","бір немесе параллель жазықтықтарда жатқан векторларды"],"k":4},{"n":44,"q":"$\\vec a$ векторын $k$ санына көбейту деп ... айтады","o":["модулі $|k|\\,|\\vec a|$ тең болатын санды","берілген векторға коллинеар және модулі $|k|\\,|\\vec a|$ тең векторды","берілген векторға перпендикуляр болатын векторды","модулі $|k|\\,|\\vec a|$ тең болатын векторды","кез келген векторды"],"k":1},{"n":45,"q":"Үш вектордың компланарлық шарты","o":["аралас көбейтіндісі нөлге тең","векторлық көбейтіндісі нөлге тең","скалярлық көбейтіндісі нөлге тең","векторлық көбейтіндісі бірге тең","аралас көбейтіндісі бірге тең"],"k":0},{"n":46,"q":"Екі вектордың перпендикулярлық шарты","o":["векторлық көбейтіндісі нөлге тең","аралас көбейтіндісі нөлге тең","скалярлық көбейтіндісі нөлге тең","векторлық көбейтіндісі бірге тең","аралас көбейтіндісі бірге тең"],"k":2},{"n":47,"q":"Екі вектордың коллинеарлық шарты","o":["скалярлық көбейтіндісі нөлге тең","аралас көбейтіндісі нөлге тең","векторлық көбейтіндісі нөлге тең","векторлық көбейтіндісі бірге тең","аралас көбейтіндісі бірге тең"],"k":2},{"n":48,"q":"Егер екі вектордың ... болса, онда оларды тең векторлар дейді","o":["модульдері тең","модульдері тең, коллинеар және бағыттас","модульдері тең және бір түзудің бойында жататын","модульдері тең және бір жазықтықтың бойында жататын","коллинеар және бағыттас"],"k":1},{"n":49,"q":"... теңдеуін бұрыштық коэффициенті бар түзудің теңдеуі дейді","o":["$\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$","$y=0$","$y=kx+b$","$x=0$","$\\frac{x}{a}+\\frac{y}{b}=1$"],"k":2},{"n":50,"q":"$A(x_1;y_1;z_1)$, $B(x_2;y_2;z_2)$ нүктелері арқылы өтетін түзудің теңдеуі","o":["$\\frac{x-x_1}{x_2}=\\frac{y-y_1}{y_2}=\\frac{z-z_1}{z_2}$","$\\frac{x+x_1}{x_2+x_1}=\\frac{y+y_1}{y_2+y_1}=\\frac{z+z_1}{z_2+z_1}$","$\\frac{x-x_1}{x_2-x_1}=\\frac{y-y_1}{y_2-y_1}=\\frac{z-z_1}{z_2-z_1}$","$\\frac{x+x_1}{x_2}=\\frac{y+y_1}{y_2}=\\frac{z+z_1}{z_2}$","$\\frac{x-x_1}{x_2+x_1}=\\frac{y-y_1}{y_2+y_1}=\\frac{z-z_1}{z_2+z_1}$"],"k":2},{"n":51,"q":"... теңдеуін жазықтықтың жалпы теңдеуі дейді","o":["$\\frac{y-y_1}{y_2-y_1}=\\frac{x-x_1}{x_2-x_1}$","$\\frac{x}{a}+\\frac{y}{b}=1$","$Ax+By+Cz+D=0$","$y=kx+b$","$Ax+By+C=0$"],"k":2},{"n":52,"q":"$A(x_A;y_A;z_A)$, $B(x_B,y_B,z_B)$ нүктелерінің $|AB|$ ара қашықтығы","o":["$\\sqrt{(x-x_1)^2+(x_2-x_1)^2}$","$\\sqrt{x_A\\cdot x_B+y_B\\cdot y_A+z_B\\cdot z_A}$","$\\sqrt{x_A\\cdot x_B+y_B\\cdot y_A}$","$\\sqrt{(x_B-x_A)^2+(y_B-y_A)^2+(z_B-z_A)^2}$","$\\sqrt{(x-x_1)^2}$"],"k":3},{"n":53,"q":"$A(-4;6;3)$, $B(-5;-2;6)$ нүктелерінің координаталары берілген. $\\overrightarrow{AB}$ векторының координаталарын табыңыз","o":["$\\{-1;-8;3\\}$","$\\{-9;-8;3\\}$","$\\{-1;-4;3\\}$","$\\{-1;-8;9\\}$","$\\{1;8;-3\\}$"],"k":0},{"n":54,"q":"$A(-4;3;-2)$, $B(-3;1;4)$ нүктелерінің координаталары берілген. $\\overrightarrow{AB}$ векторының координаталарын табыңыз","o":["$\\{-1;-8;3\\}$","$\\{-1;-2;3\\}$","$\\{1;-8;6\\}$","$\\{1;8;-3\\}$","$\\{1;-2;6\\}$"],"k":4},{"n":55,"q":"$A(5;4;-2)$, $B(1;0;-1)$ нүктелерінің координаталары берілген. $\\overrightarrow{AB}$ векторының координаталарын табыңыз","o":["$\\{5;0;2\\}$","$\\{4;-4;1\\}$","$\\{-4;-4;1\\}$","$\\{6;4;-3\\}$","$\\{1;8;-3\\}$"],"k":2},{"n":56,"q":"$A(4;-1;-3)$, $B(1;2;3)$ нүктелерінің координаталары берілген. $\\overrightarrow{AB}$ векторының координаталарын табыңыз","o":["$\\{5;1;0\\}$","$\\{4;-2;-9\\}$","$\\{2;3;-6\\}$","$\\{-3;3;6\\}$","$\\{1;8;-3\\}$"],"k":3},{"n":57,"q":"$\\vec a=\\{-2;4;-4\\}$ вектордың ұзындығын табыңыз","o":["$3$","$5$","$4$","$6$","$2$"],"k":3},{"n":58,"q":"$\\vec a=\\{2;6;-3\\}$ вектордың ұзындығын табыңыз","o":["$5$","$9$","$6$","$7$","$8$"],"k":3},{"n":59,"q":"$\\vec a=\\{-1;4;-8\\}$ вектордың ұзындығын табыңыз","o":["$8$","$9$","$7$","$6$","$5$"],"k":1},{"n":60,"q":"$\\vec a=\\{4;-4;7\\}$ вектордың ұзындығын табыңыз","o":["$9$","$8$","$7$","$6$","$5$"],"k":0},{"n":61,"q":"$\\vec a=\\{6;7;-6\\}$ вектордың ұзындығын табыңыз","o":["$12$","$10$","$9$","$11$","$8$"],"k":3},{"n":62,"q":"$\\vec a=\\{9;-2;-6\\}$ вектордың ұзындығын табыңыз","o":["$12$","$10$","$11$","$9$","$8$"],"k":2},{"n":63,"q":"$\\vec a=\\{5;-1;-2\\}$, $\\vec b=\\{3;-4;1\\}$ векторларының скаляр көбейтіндісі неге тең?","o":["$18$","$19$","$17$","$16$","$15$"],"k":2},{"n":64,"q":"$\\vec a=\\{5;1;-2\\}$, $\\vec b=\\{5;-1;2\\}$ векторларының скаляр көбейтіндісі неге тең?","o":["$19$","$21$","$18$","$20$","$22$"],"k":3},{"n":65,"q":"$\\vec a=\\{3;4;-1\\}$, $\\vec b=\\{-2;5;6\\}$ векторларының скаляр көбейтіндісі неге тең?","o":["$7$","$6$","$5$","$8$","$4$"],"k":3},{"n":66,"q":"$\\vec a=\\{-2;3;1\\}$, $\\vec b=\\{3;-4;2\\}$ векторларының скаляр көбейтіндісі неге тең?","o":["$-15$","$-14$","$-16$","$-13$","$-12$"],"k":2},{"n":67,"q":"$\\vec a=\\{-5;3;2\\}$, $\\vec b=\\{4;6;1\\}$ векторларының скаляр көбейтіндісі неге тең?","o":["$0$","$1$","$2$","$3$","$4$"],"k":0},{"n":68,"q":"$\\vec a=\\{3;-4;2\\}$, $\\vec b=\\{4;6;2\\}$ векторларының скаляр көбейтіндісі неге тең?","o":["$-8$","$-9$","$-7$","$-10$","$-6$"],"k":0},{"n":69,"q":"$A(-3;6;2)$, $B(-5;-2;6)$ нүктелерінің координаталары берілген. $AB$ кесіндісінің ортасының координаталарын табыңыз","o":["$(-8;4;8)$","$(-4;2;4)$","$(15;-12;12)$","$(8;-4;8)$","$(-1;-2;-4)$"],"k":1},{"n":70,"q":"$A(5;4;-2)$, $B(1;0;-1)$ нүктелерінің координаталары берілген. $AB$ кесіндісінің ортасының координаталарын табыңыз","o":["$(6;4;-3)$","$(5;0;2)$","$(3;2;-1{,}5)$","$(3;2;-3)$","$(4;4;-1)$"],"k":2},{"n":71,"q":"$A(4;-1;-3)$, $B(1;2;3)$ нүктелерінің координаталары берілген. $AB$ кесіндісінің ортасының координаталарын табыңыз","o":["$(5;1;0)$","$(2{,}5;0{,}5;0)$","$(4;-2;-9)$","$(1{,}5;-0{,}5;-6)$","$(5;1;6)$"],"k":1},{"n":72,"q":"$A(-2;-2;4)$, $B(4;3;-2)$ нүктелерінің координаталары берілген. $AB$ кесіндісінің ортасының координаталарын табыңыз","o":["$(-12;-6;-8)$","$(2;-1;6)$","$(1;0{,}5;1)$","$(8;-8;-1)$","$(2;1;-2)$"],"k":2},{"n":73,"q":"$A(-4;6;3)$, $B(-5;-2;6)$ нүктелері арқылы өтетін түзу теңдеуін жазыңыз","o":["$\\dfrac{x+4}{-1}=\\dfrac{y-6}{-8}=\\dfrac{z-3}{3}$","$\\dfrac{x-4}{-1}=\\dfrac{y+6}{-8}=\\dfrac{z+3}{3}$","$\\dfrac{x-4}{4}=\\dfrac{y-6}{6}=\\dfrac{z-3}{3}$","$\\dfrac{x+4}{-9}=\\dfrac{y-6}{-6}=\\dfrac{z-3}{9}$","$\\dfrac{x-4}{-9}=\\dfrac{y+6}{-6}=\\dfrac{z+3}{9}$"],"k":0},{"n":74,"q":"$A(4;5;-3)$, $B(-2;-2;3)$ нүктелері арқылы өтетін түзу теңдеуін жазыңыз","o":["$\\dfrac{x-4}{6}=\\dfrac{y-5}{7}=\\dfrac{z+3}{6}$","$\\dfrac{x+4}{-2}=\\dfrac{y-5}{-2}=\\dfrac{z+3}{-3}$","$\\dfrac{x+4}{-1}=\\dfrac{y+5}{-8}=\\dfrac{z+3}{3}$","$\\dfrac{x-4}{-6}=\\dfrac{y-5}{-7}=\\dfrac{z+3}{6}$","$\\dfrac{x-4}{1}=\\dfrac{y-5}{-8}=\\dfrac{z-3}{3}$"],"k":3},{"n":75,"q":"$A(5;4;-2)$, $B(1;0;-1)$ нүктелері арқылы өтетін түзу теңдеуін жазыңыз","o":["$\\dfrac{x-5}{4}=\\dfrac{y-4}{-4}=\\dfrac{z+2}{1}$","$\\dfrac{x-5}{-4}=\\dfrac{y-4}{4}=\\dfrac{z+2}{1}$","$\\dfrac{x-5}{-4}=\\dfrac{y-4}{-4}=\\dfrac{z+2}{1}$","$\\dfrac{x+5}{-4}=\\dfrac{y-4}{-4}=\\dfrac{z+2}{-1}$","$\\dfrac{x-4}{-9}=\\dfrac{y+6}{-6}=\\dfrac{z+3}{9}$"],"k":2},{"n":76,"q":"$A(-2;-2;4)$, $B(4;3;4)$ нүктелері арқылы өтетін түзу теңдеуін жазыңыз","o":["$\\dfrac{x+2}{6}=\\dfrac{y+2}{5}=\\dfrac{z-4}{0}$","$\\dfrac{x-2}{6}=\\dfrac{y+2}{5}=\\dfrac{z-4}{8}$","$\\dfrac{x+4}{1}=\\dfrac{y-6}{8}=\\dfrac{z-3}{-3}$","$\\dfrac{x-2}{-6}=\\dfrac{y+2}{5}=\\dfrac{z+4}{0}$","$\\dfrac{x-4}{-9}=\\dfrac{y+6}{-6}=\\dfrac{z+3}{9}$"],"k":0},{"n":77,"q":"$A(-4;6)$, $B(-5;-2)$ нүктелері координаталарымен берілген. $AB$ түзуінің теңдеуін жазыңыз","o":["$y=-2x-5$","$y=2x-1$","$y=-\\frac12x+\\frac12$","$y=8x+38$","$y=\\frac56x-\\frac13$"],"k":3},{"n":78,"q":"$A(-4;3)$, $B(-3;1)$ нүктелері координаталарымен берілген. $AB$ түзуінің теңдеуін жазыңыз","o":["$y=2x-1$","$y=\\frac56x-\\frac13$","$y=8x+38$","$y=-2x-5$","$y=-\\frac12x+\\frac12$"],"k":3},{"n":79,"q":"$A(-9;3)$, $B(-3;1)$ нүктелері координаталарымен берілген. $AB$ түзуінің теңдеуін жазыңыз","o":["$y=2x-1$","$y=\\frac56x-\\frac13$","$y=8x+38$","$y=-\\frac{x}{3}$","$y=-\\frac12x+\\frac12$"],"k":3},{"n":80,"q":"$A(5;-2)$, $B(1;0)$ нүктелері координаталарымен берілген. $AB$ түзуінің теңдеуін жазыңыз","o":["$y=-\\frac12x+\\frac12$","$y=2x-1$","$y=-2x-5$","$y=\\frac56x-\\frac13$","$y=8x+38$"],"k":0},{"n":81,"q":"Бірінші тамаша шек деп ... шегін айтады","o":["$\\lim_{x\\to0}\\frac{\\cos x}{x}=0$","$\\lim_{x\\to\\infty}\\left(1+\\frac1x\\right)^x=e$","$\\lim_{x\\to0}\\frac{\\sin x}{x}=1$","$\\lim_{x\\to0}\\frac{\\operatorname{tg}x}{x}=1$","$\\lim_{x\\to0}\\frac{\\operatorname{tg}x}{x^2}=1$"],"k":2},{"n":82,"q":"Екінші тамаша шек деп ... шегін айтады","o":["$\\lim_{y\\to0}\\left(2+\\frac2y\\right)^y=1$","$\\lim_{x\\to\\infty}\\left(1-\\frac2x\\right)^2=e$","$\\lim_{x\\to\\infty}\\left(1+\\frac1x\\right)^x=e$","$\\lim_{x\\to0}\\frac{\\sin x}{x}=1$","$\\lim_{x\\to0}\\frac{\\operatorname{tg}x}{x}=1$"],"k":2},{"n":83,"q":"Шектердің қосындысының дұрыс қасиетін көрсетіңіз:","o":["$\\lim_{x\\to a}[f(x)+g(x)]=\\lim_{x\\to a}f(x)+\\lim_{x\\to a}g(x)$","$f(x)+g(x)=\\lim_{x\\to a}f(x)+\\lim_{x\\to a}g(x)$","$\\lim_{x\\to a}[f(x)+g(x)]=\\lim_{x\\to a}f(x)\\cdot\\lim_{x\\to a}g(x)$","$\\lim_{x\\to a}\\frac{f(x)}{g(x)}=\\lim\\frac{g(x)}{f(x)}$","$\\lim_{x\\to a}[f(x)g(x)]=\\lim_{x\\to a}f(x)+\\lim_{x\\to a}g(x)$"],"k":0},{"n":84,"q":"Шектер көбейтіндісінің дұрыс қасиетін көрсетіңіз:","o":["$\\lim_{x\\to a}[f(x)\\cdot g(x)]=\\lim_{x\\to a}f(x)\\cdot\\lim_{x\\to a}g(x)$","$\\lim_{x\\to a}(f(x)\\cdot g(x))=\\frac{\\lim_{x\\to a}f(x)}{\\lim_{x\\to a}g(x)}\\ \\left(\\lim_{x\\to a}g(x)\\neq0\\right)$","$\\lim_{x\\to a}[f(x)+g(x)]=\\lim_{x\\to a}f(x)\\cdot\\lim_{x\\to a}g(x)$","$\\lim_{x\\to a}[f(x)g(x)]=\\lim_{x\\to a}f(x)+\\lim_{x\\to a}g(x)$","$\\lim_{x\\to a}f(x)g(x)=\\lim_{x\\to a}f(x)-\\lim_{x\\to a}g(x)$"],"k":0},{"n":85,"q":"Шектердің дұрыс қасиетін көрсетіңіз:","o":["$\\lim_{x\\to a}Cf(x)=C+f(x)$","$\\lim_{x\\to a}Cf(x)=Cf(x)$","$\\lim_{x\\to a}C=1$","$\\lim_{x\\to a}Cf(x)=C\\lim_{x\\to a}f(x)$","$\\lim_{x\\to a}C=5$"],"k":3},{"n":86,"q":"$\\displaystyle\\lim_{x\\to 0}\\frac{5x+4}{3x+2}$ шегін есептеу керек","o":["$4$","$3$","$2$","$5$","$1$"],"k":2},{"n":87,"q":"$\\displaystyle\\lim_{x\\to 0}\\frac{5x+2}{2x+3}$ шегін есептеу керек","o":["$4$","$\\frac{5}{2}$","$\\frac{2}{3}$","$3$","$6$"],"k":2},{"n":88,"q":"$\\displaystyle\\lim_{x\\to 0}\\frac{x^2+x+1}{7x+5}$ шегін есептеу керек","o":["$\\frac{32}{3}$","$\\infty$","$\\frac{1}{5}$","$\\frac{3}{5}$","$0$"],"k":2},{"n":89,"q":"$\\displaystyle\\lim_{x\\to 2}\\frac{x-2}{x+2}$ шегін есептеу керек","o":["$0$","$1$","$2$","$\\infty$","$3$"],"k":0},{"n":90,"q":"$\\displaystyle\\lim_{x\\to 3}\\frac{x+4}{x-3}$ шегін есептеу керек","o":["$0$","$3$","$\\frac{4}{3}$","$\\infty$","$1$"],"k":3},{"n":91,"q":"$\\displaystyle\\lim_{x\\to 4}\\frac{10x+7}{2x-3}$ шегін есептеу керек","o":["$\\frac{7}{5}$","$5$","$\\frac{47}{5}$","$-\\frac{7}{3}$","$-5$"],"k":2},{"n":92,"q":"$\\displaystyle\\lim_{x\\to 0}\\frac{\\sin 5x}{x}$ шегін есептеу керек","o":["$2$","$1$","$5$","$3$","$0$"],"k":2},{"n":93,"q":"$\\displaystyle\\lim_{x\\to 0}\\frac{\\operatorname{tg}3x}{x}$ шегін есептеу керек","o":["$4$","$0$","$\\infty$","$3$","$5$"],"k":3},{"n":94,"q":"$\\displaystyle\\lim_{x\\to 0}\\frac{\\arcsin4x}{x}$ шегін есептеу керек","o":["$\\infty$","$3$","$2$","$1$","$4$"],"k":4},{"n":95,"q":"$\\displaystyle\\lim_{x\\to 0}\\frac{\\operatorname{arctg}4x}{x}$ шегін есептеу керек","o":["$4$","$\\infty$","$-4$","$\\frac{2}{7}$","$1$"],"k":0},{"n":96,"q":"$\\displaystyle\\lim_{x\\to 0}\\frac{\\sin3x}{\\sin2x}$ шегін есептеу керек","o":["$\\infty$","$\\frac{1}{13}$","$1{,}5$","$6$","$1$"],"k":2},{"n":97,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{5x^2+1}{x^2+x+1}$ шегін есептеу керек","o":["$\\infty$","$0$","$5$","$6$","$1$"],"k":2},{"n":98,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{x^2+1}{7x+5}$ шегін есептеу керек","o":["$1$","$0$","$\\infty$","$\\frac{1}{2}$","$\\frac{1}{13}$"],"k":2},{"n":99,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{5x+4}{3x^2+x+2}$ шегін есептеу керек","o":["$2$","$\\infty$","$0$","$1{,}5$","$1$"],"k":2},{"n":100,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{14x^2+8x+1}{7x^2+5}$ шегін есептеу керек","o":["$2$","$1$","$\\infty$","$0$","$-4$"],"k":0},{"n":101,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{5x+1}{x^2+5}$ шегін есептеу керек","o":["$1$","$\\infty$","$0$","$5$","$4$"],"k":2},{"n":102,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{3x^2+8x+1}{x+5}$ шегін есептеу керек","o":["$2$","$\\infty$","$1$","$0$","$-4$"],"k":1},{"n":103,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{x^2+8x+1}{7x^2+5}$ шегін есептеу керек","o":["$\\infty$","$0$","$1$","$\\frac{1}{7}$","$-4$"],"k":3},{"n":104,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{x^2+6x+1}{x+5}$ шегін есептеу керек","o":["$\\frac{1}{7}$","$0$","$1$","$-4$","$\\infty$"],"k":4},{"n":105,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{18x+1}{x^2+5}$ шегін есептеу керек","o":["$\\infty$","$\\frac{1}{7}$","$0$","$1$","$-4$"],"k":2},{"n":106,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{7x^2+3x+1}{7x^2-4}$ шегін есептеу керек","o":["$1$","$\\infty$","$0$","$\\frac{3}{7}$","$-4$"],"k":0},{"n":107,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{3x^2+5x+8}{2x^2+7x-4}$ шегін есептеу керек","o":["$\\frac{5}{7}$","$-2$","$\\frac{3}{2}$","$-\\frac{3}{4}$","$-\\frac{5}{7}$"],"k":2},{"n":108,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{x^3-2x^2+8}{3x^2+4}$ шегін есептеу керек","o":["$0$","$\\frac{1}{3}$","$\\infty$","$\\frac{8}{3}$","$\\frac{2}{3}$"],"k":2},{"n":109,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{21x^2+8x+1}{7x^2+5}$ шегін есептеу керек","o":["$\\infty$","$0$","$\\frac{1}{7}$","$3$","$4$"],"k":3},{"n":110,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{2x^3-3x-5}{7x^3-2x^2+1}$ шегін есептеу керек","o":["$\\frac{2}{7}$","$\\infty$","$\\frac{1}{13}$","$\\frac{1}{7}$","$1$"],"k":0},{"n":111,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{2x^2-x+7}{3x^4-5x^2+10}$ шегін есептеу керек","o":["$\\infty$","$2$","$0$","$\\frac{1}{7}$","$1$"],"k":2},{"n":112,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\frac{-3x^4+x^2+x}{x^4+3x-2}$ шегін есептеу керек","o":["$\\infty$","$-3$","$\\frac{1}{13}$","$2$","$1$"],"k":1},{"n":113,"q":"$\\displaystyle\\lim_{x\\to 0}\\frac{1-\\cos8x}{x^2}$ шегін есептеу керек","o":["$8$","$0$","$\\infty$","$32$","$1$"],"k":3},{"n":114,"q":"$\\displaystyle\\lim_{x\\to 0}\\frac{1-\\cos6x}{x^2}$ шегін есептеу керек","o":["$6$","$\\infty$","$18$","$0$","$1$"],"k":2},{"n":115,"q":"$\\displaystyle\\lim_{x\\to 0}\\frac{1-\\cos4x}{x^2}$ шегін есептеу керек","o":["$4$","$8$","$0$","$\\infty$","$1$"],"k":1},{"n":116,"q":"$\\displaystyle\\lim_{x\\to 0}\\frac{1-\\cos2x}{x^2}$ шегін есептеу керек","o":["$2$","$0$","$6$","$\\infty$","$4$"],"k":0},{"n":117,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\left(1+\\frac2x\\right)^{3x}$ шегін есептеу керек","o":["$e^{1{,}5}$","$e^{6}$","$1$","$0$","$\\infty$"],"k":1},{"n":118,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\left(1+\\frac4x\\right)^{-2x}$ шегін есептеу керек","o":["$e^{-2}$","$e^{-8}$","$1$","$0$","$\\infty$"],"k":1},{"n":119,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\left(1-\\frac3x\\right)^{2x}$ шегін есептеу керек","o":["$e^{-1{,}5}$","$e^{-6}$","$1$","$0$","$\\infty$"],"k":1},{"n":120,"q":"$\\displaystyle\\lim_{x\\to \\infty}\\left(1-\\frac4x\\right)^{-3x}$ шегін есептеу керек","o":["$e^{0{,}75}$","$1$","$0$","$\\infty$","$e^{12}$"],"k":4},{"n":121,"q":"$y=f(x)$ функциясының туындысы деп ... айтады","o":["$y'=\\lim_{\\Delta x\\to0}\\frac{\\Delta y}{\\Delta x}$","$y'=\\lim_{\\Delta x\\to0}\\Delta y$","$y'=\\lim_{\\Delta x\\to0}\\frac{y}{x}$","$y'=\\lim_{\\Delta x\\to0}\\Delta x$","$y'=\\frac{\\Delta y}{\\Delta x}$"],"k":0},{"n":122,"q":"Бірінші ретті дифференциал деп ... айтады.","o":["$dy=y'\\,dx$","$dy=y^2dx$","$dy=y''dx^2$","$dy=1$","$dy=-y''dx^2$"],"k":0},{"n":123,"q":"Егер $[a,b]$ кесіндісінде .. шарты орындалса, онда дифференциалданатын $y=f(x)$ функциясы осы кесіндіде өседі","o":["$f(x)=0$","$f'(x)<0$","$f'(x)>0$","$f'(x)=1$","$f(x)=2$"],"k":2},{"n":124,"q":"Егер $[a,b]$ кесіндісінде .. шарты орындалса, онда дифференциалданатын $y=f(x)$ функциясы осы кесіндіде кемиді","o":["$f'(x)>0$","$f'(x)<0$","$f(x)=0$","$f'(x)=1$","$f(x)=2$"],"k":1},{"n":125,"q":"Екінші ретті туынды деп ... айтады","o":["функцияның екінші дәрежесін","бірінші ретті туындыны","функцияның нөлге тең болуын","бірінші ретті туындыдан алынған туындыны","функцияның нөлден кіші болуын"],"k":3},{"n":126,"q":"$y=2x^3-5x^2+7x+4$ функциясының туындысын табыңыз","o":["$6x^2$","$3x^2-2x+7$","$6x^2-10x+7$","$x^2-2x+7$","$4x^2-5x+7$"],"k":2},{"n":127,"q":"$y=x^5+2x^3+3x$ функциясының туындысын табыңыз","o":["$5x^4+6x^2+3$","$5x^4$","$6x^2$","$x^5+2x^3+3x$","$x^4+3x^2+1$"],"k":0},{"n":128,"q":"$y=\\frac1x$ функциясының туындысын табыңыз","o":["$-\\frac{2}{x^3}$","$-\\frac{1}{x^2}$","$-\\frac{1}{x}$","$\\frac{1}{x}$","$-1+\\frac{1}{x}$"],"k":1},{"n":129,"q":"$y=\\frac1{x^2}$ функциясының туындысын табыңыз","o":["$-\\frac{1}{x^3}$","$-\\frac{2}{x^4}$","$-\\frac{2}{x^3}$","$-\\frac{1}{x^4}$","$-\\frac{1}{x}$"],"k":2},{"n":130,"q":"$y=\\sqrt x$ функциясының туындысын табыңыз","o":["$\\frac{2}{\\sqrt x}$","$\\frac{1}{\\sqrt x}$","$\\frac{1}{2\\sqrt x}$","$2\\sqrt x$","$\\ln x$"],"k":2},{"n":131,"q":"$y=a^x$ функциясының туындысын табыңыз","o":["$y'=a^x\\ln a$","$y'=\\ln a$","$y'=\\ln a^x\\,y'$","$y'=xa^{x-1}$","$y'=a^x$"],"k":0},{"n":132,"q":"$y=\\log_a x$ функциясының туындысын табыңыз","o":["$\\frac{2}{y\\ln a}$","$\\frac{1}{\\ln a}$","$\\frac{1}{x}$","$\\frac{1}{x\\ln a}$","$\\frac{1}{x\\lg a}$"],"k":3},{"n":133,"q":"$y=\\operatorname{tg}x$ функциясының туындысын табыңыз","o":["$\\frac{1}{\\cos x}$","$\\frac{2}{\\cos^2x}$","$\\frac{3}{\\cos x}$","$\\frac{1}{\\cos^2x}$","$-\\frac{1}{\\sin^2x}$"],"k":3},{"n":134,"q":"$y=\\operatorname{ctg}x$ функциясының туындысын табыңыз","o":["$\\frac{1}{\\cos^2x}$","$\\operatorname{tg}x$","$-\\frac{1}{\\sin^2x}$","$\\operatorname{Ctg}x$","$\\frac{3}{\\cos x}$"],"k":2},{"n":135,"q":"$y=\\operatorname{arctg}x$ функциясының туындысын табыңыз","o":["$\\frac{1}{1+x^2}$","$\\frac{1}{1-x^2}$","$\\frac{1}{\\sqrt{1+x^2}}$","$\\frac{1}{\\sqrt{1-x^2}}$","$\\operatorname{tg}x$"],"k":0},{"n":136,"q":"$y=\\arcsin x$ функциясының туындысын табыңыз","o":["$y'=\\frac{1}{\\sqrt{1-x}}$","$y'=1-x^2$","$y'=\\frac{1}{\\sqrt{1-x^2}}$","$y'=\\frac{1}{1-x^2}$","$y'=\\frac{1}{1+x^2}$"],"k":2},{"n":137,"q":"$y=\\sqrt{x+4}$ функциясының бірінші ретті туындысын табыңыз.","o":["$y'=\\frac{1}{\\sqrt{x+4}}$","$y'=\\frac{2}{\\sqrt{x+4}}$","$y'=\\frac{1}{2\\sqrt{x+4}}$","$y'=\\frac{4}{\\sqrt{x+4}}$","$y'=-\\frac{1}{2\\sqrt{x+4}}$"],"k":2},{"n":138,"q":"$y=\\sqrt{3x+1}$ функциясының бірінші ретті туындысын табыңыз","o":["$\\frac{1}{2\\sqrt{3x+1}}$","$\\frac{3}{2\\sqrt x}$","$\\frac{3}{2\\sqrt{3x+1}}$","$\\frac{2}{\\sqrt{3x+1}}$","$\\sqrt{(3x+1)^3}$"],"k":2},{"n":139,"q":"$y=(7x+9)^4$ функциясының бірінші ретті туындысын табыңыз","o":["$28(7x+9)^3$","$4(7x+9)^3$","$5(7x+9)^5$","$28x^3$","$(7x+9)^4$"],"k":0},{"n":140,"q":"$y=(5x-6)^3$ функциясының бірінші ретті туындысын табыңыз","o":["$15x^2$","$(5x-6)^2$","$15(5x-6)^2$","$3(5x-6)^2$","$5(5x-6)^2$"],"k":2},{"n":141,"q":"$y=2^{5x}$ функциясының бірінші ретті туындысын табыңыз","o":["$2^{5x}\\cdot\\ln2$","$5\\cdot2^{5x}$","$2^{5x}$","$5\\cdot2^{5x}\\cdot\\ln2$","$10^{5x}\\cdot\\ln2$"],"k":3},{"n":142,"q":"$y=3^{4x}$ функциясының бірінші ретті туындысын табыңыз","o":["$4\\cdot3^{4x}$","$3^{4x}$","$4\\cdot3^{4x}\\cdot\\ln3$","$3^{4x}\\cdot\\ln3$","$12^{4x}\\cdot\\ln3$"],"k":2},{"n":143,"q":"$y=e^{4x}$ функциясының бірінші ретті туындысын табыңыз","o":["$4e^{4x-1}$","$4e^{x}$","$e^{4x}$","$e^{x}$","$4e^{4x}$"],"k":4},{"n":144,"q":"$y=e^{6x+7}$ функциясының бірінші ретті туындысын табыңыз","o":["$7e^{6x+7}$","$13e^{6x+7}$","$6e^{x}$","$e^{6x+7}$","$6e^{6x+7}$"],"k":4},{"n":145,"q":"$y=\\ln|4x+7|$ функциясының туындысын табыңыз","o":["$\\frac{4}{4x+7}$","$\\frac{1}{4x+7}$","$\\frac{4}{x+7}$","$\\frac{1}{x}$","$\\frac{4}{x}$"],"k":0},{"n":146,"q":"$y=\\ln|3x+8|$ функциясының туындысын табыңыз","o":["$\\frac{1}{3x+8}$","$\\frac{3}{3x+8}$","$\\frac{3}{x+8}$","$\\frac{1}{x}$","$\\frac{3}{x}$"],"k":1},{"n":147,"q":"$y=\\sin3x$ функциясының бірінші ретті туындысын табыңыз","o":["$3\\cos x$","$3\\cos3x$","$\\cos3x$","$3\\sin3x$","$\\sin3x$"],"k":1},{"n":148,"q":"$y=\\cos3x$ функциясының бірінші ретті туындысын табыңыз","o":["$-3\\cos x$","$-\\cos3x$","$-3\\sin3x$","$-3\\cos3x$","$-\\sin3x$"],"k":2},{"n":149,"q":"$y=\\operatorname{ctg}4x$ функциясының бірінші ретті туындысын табыңыз","o":["$-\\frac{4}{\\sin^2x}$","$-\\frac{1}{\\sin^24x}$","$-\\frac{4}{\\sin^24x}$","$-\\frac{4}{\\cos^24x}$","$-\\frac{1}{\\cos^24x}$"],"k":2},{"n":150,"q":"$y=\\operatorname{tg}4x$ функциясының бірінші ретті туындысын табыңыз","o":["$\\frac{4}{\\cos^24x}$","$\\frac{4}{\\sin^2x}$","$\\frac{1}{\\cos^24x}$","$\\frac{4}{\\sin^24x}$","$\\frac{4}{\\cos^2x}$"],"k":0},{"n":151,"q":"$y=\\operatorname{arctg}5x$ функциясының бірінші ретті туындысын табыңыз","o":["$\\frac{5}{1+x^2}$","$\\frac{5}{1+25x^2}$","$\\frac{1}{1+25x^2}$","$\\frac{5}{1+5x^2}$","$\\frac{1}{1+x^2}$"],"k":1},{"n":152,"q":"$y=\\arcsin4x$ функциясының бірінші ретті туындысын табыңыз","o":["$\\frac{4}{\\sqrt{1-x^2}}$","$\\frac{1}{\\sqrt{1-16x^2}}$","$\\frac{4}{\\sqrt{1-16x^2}}$","$\\frac{1}{\\sqrt{1-x^2}}$","$\\frac{4}{\\sqrt{1-4x^2}}$"],"k":2},{"n":153,"q":"$y=x\\sin7x$ функциясының туындысын табыңыз","o":["$7\\cos7x$","$\\sin7x+x\\cos7x$","$\\sin x+7x\\cos x$","$\\sin7x+7x\\cos7x$","$\\cos7x$"],"k":3},{"n":154,"q":"$y=x\\cos8x$ функциясының туындысын табыңыз","o":["$\\cos8x-8x\\sin8x$","$\\cos8x-x\\sin8x$","$\\cos x-8x\\sin x$","$-8\\sin8x$","$-\\sin8x$"],"k":0},{"n":155,"q":"$y=xe^{6x}$ функциясының туындысын табыңыз","o":["$(1+6x)e^{x}$","$6e^{x}$","$xe^{6x}$","$e^{6x}$","$(1+6x)e^{6x}$"],"k":4},{"n":156,"q":"$y=xe^{-5x}$ функциясының туындысын табыңыз","o":["$(1-5x)e^{-x}$","$-5e^{x}$","$xe^{-5x}$","$e^{-5x}$","$(1-5x)e^{-5x}$"],"k":4},{"n":157,"q":"$y=x\\cdot\\operatorname{tg}4x$ функциясының туындысын табыңыз","o":["$\\frac{4x}{\\cos^24x}$","$\\operatorname{tg}4x+\\frac{4x}{\\cos^24x}$","$\\operatorname{tg}4x$","$\\operatorname{tg}x+\\frac{4x}{\\cos^2x}$","$x\\cdot\\operatorname{tg}4x$"],"k":1},{"n":158,"q":"$y=x\\cdot\\operatorname{ctg}7x$ функциясының туындысын табыңыз","o":["$-\\frac{7x}{\\sin^27x}$","$\\operatorname{ctg}4x-\\frac{7x}{\\sin^27x}$","$\\operatorname{ctg}7x$","$\\operatorname{ctg}x+\\frac{7x}{\\sin^2x}$","$x\\cdot\\operatorname{ctg}7x$"],"k":1,"note":"В документе вариант B записан как «ctg 4x − 7x/sin²7x» (в условии ctg 7x) — вероятная опечатка документа; эталон оставлен без изменений (B)."},{"n":159,"q":"$y=(x^2-3x+2)\\cdot\\ln x$ функциясының туындысын табыңыз","o":["$(2x-3)\\cdot\\ln x+\\frac{x^2-3x+2}{x}$","$\\frac{x^2-3x+2}{x}$","$(2x-3)\\cdot\\ln x$","$(2x-3)\\ln x+\\frac{2}{x}$","$\\frac{2x-3}{x}$"],"k":0},{"n":160,"q":"$y=(x^2+5x+4)\\cdot\\ln x$ функциясының туындысын табыңыз","o":["$\\frac{x^2+5x+4}{x}$","$(2x+5)\\cdot\\ln x$","$(2x+5)\\cdot\\ln x+\\frac{4}{x}$","$\\frac{2x+5}{x}$","$(2x+5)\\cdot\\ln x+\\frac{x^2+5x+4}{x}$"],"k":4},{"n":161,"q":"Егер $\\int f(x)dx=F(x)+C$ болса, онда келесі теңдіктердің қайсысы дұрыс:","o":["$\\int f(ax+b)dx=\\frac1aF(ax+b)+C$","$\\int f(ax)dx=\\frac1aF(ax)+C$","$\\int f(ax+b)dx=\\frac1aF(x+b)+C$","$\\int f(ax+b)dx=F(ax+b)+C$","$\\int f(xb)dx=\\frac1bF(x+b)+C$"],"k":0},{"n":162,"q":"... формуласын анықталмаған интегралдың бөліктеп интегралдау формуласы дейді.","o":["$\\int u\\,dv=\\int u\\,dv-\\int v\\,du$","$\\int u\\,dv=uv-\\int v\\,du$","$\\int u\\,dv=uv-\\int u\\,dv$","$\\int u\\,dv=uv+\\int u\\,dv$","$\\int u\\,dv=uv+\\int v\\,du$"],"k":1},{"n":163,"q":"... формуласын Ньютон–Лейбниц формуласы дейді.","o":["$\\int_a^b f(x)dx=F(b)-F(a)$","$\\int_a^b f(x)dx=f(a)-f(b)$","$\\int_a^b F(x)dx=f(a)-f(b)$","$\\int_a^b F(x)dx=f(x)+c$","$\\int_a^b f(x)dx=f(a)+f(b)$"],"k":0},{"n":164,"q":"Анықталған интегралдың дұрыс қасиетін көрсетіңіз:","o":["$\\int_a^b f(x)=f(b)-f(a)$","$\\int_a^b dx=y+c$","$\\int_a^b f(x)dx=\\int_a^c f(x)dx+\\int_c^b f(x)dx$","$\\int_a^b dx=-y-c$","$\\int_a^b f(x)=f(b)+f(a)$"],"k":2},{"n":165,"q":"$\\int (x^2+2x+3)dx$ интегралын есептеңіз","o":["$x^3+2x^2+3x+C$","$\\frac{x^3}{3}+C$","$x^2+3x+C$","$\\frac{x^3}{3}+x^2+3x+C$","$3x+2+C$"],"k":3},{"n":166,"q":"$\\int x^8dx$ интегралын есептеңіз","o":["$\\frac{16x^7}{7}+C$","$\\frac{x^9}{9}+C$","$\\frac{2x^7}{7}+C$","$\\frac{x^9}{81}+C$","$\\frac{x^8}{8}+C$"],"k":1},{"n":167,"q":"$\\int \\frac{dx}{\\sqrt x}$ интегралын есептеңіз","o":["$\\sqrt x+C$","$\\frac{\\sqrt x}{2}+C$","$2\\sqrt x+C$","$2x+C$","$x^2+C$"],"k":2},{"n":168,"q":"$\\int \\frac{dx}{x^3}$ интегралын есептеңіз","o":["$\\frac{4}{x^4}$","$\\frac{1}{x^2}+C$","$\\frac{2}{x^2}+C$","$-\\frac{1}{2x^2}+C$","$\\ln^3n+C$"],"k":3},{"n":169,"q":"$\\int \\frac{dx}{x}$ интегралын есептеңіз","o":["$\\frac{1}{x}+C$","$x+C$","$-\\frac{1}{x^2}+C$","$e^x+C$","$\\ln x+C$"],"k":4},{"n":170,"q":"$\\int \\frac{dx}{x+5}$ интегралын есептеңіз","o":["$\\ln|x|+C$","$\\ln|x+5|+C$","$\\frac{1}{x+5}+C$","$x+5+C$","$\\frac{1}{x}+C$"],"k":1},{"n":171,"q":"$\\int \\sin x\\,dx$ интегралын есептеңіз","o":["$-\\cos x+C$","$\\sin x+C$","$\\operatorname{tg}x+C$","$\\operatorname{ctg}x-C$","$-\\operatorname{ctg}x-C$"],"k":0},{"n":172,"q":"$\\int \\cos x\\,dx$ интегралын есептеңіз","o":["$-\\cos x+C$","$\\operatorname{tg}x+C$","$\\sin x+C$","$\\operatorname{ctg}x-C$","$-\\operatorname{ctg}x-C$"],"k":2},{"n":173,"q":"$\\int \\frac{dx}{\\cos^2x}$ интегралын есептеңіз","o":["$\\operatorname{ctg}x-C$","$-\\cos x+C$","$\\sin x+C$","$\\operatorname{tg}x+C$","$x+C$"],"k":3},{"n":174,"q":"$\\int \\frac{dx}{\\sin^2x}$ интегралын есептеңіз","o":["$\\operatorname{tg}x+C$","$-\\cos x+C$","$\\sin x+C$","$-\\operatorname{ctg}x-C$","$x+C$"],"k":3},{"n":175,"q":"$\\int \\frac{dx}{x^2+1}$ интегралын есептеңіз","o":["$\\arcsin x+C$","$\\ln x+C$","$\\operatorname{arctg}x+C$","$\\frac{1}{x^2+1}+C$","$x+C$"],"k":2},{"n":176,"q":"$\\int \\frac{dx}{\\sqrt{1-x^2}}$ интегралын есептеңіз","o":["$\\operatorname{arctg}x+C$","$\\ln x+C$","$\\frac{1}{x^2+1}+C$","$\\arcsin x+C$","$x+C$"],"k":3},{"n":177,"q":"$\\int (x+7)^9dx$ интегралын есептеңіз","o":["$\\frac{(x+7)^{10}}{10}+C$","$10(x+7)^8+C$","$\\frac{x^{10}}{10}+C$","$9x^8+C$","$(x+7)^9+C$"],"k":0},{"n":178,"q":"$\\int \\frac{dx}{(x-8)^3}$ интегралын есептеңіз","o":["$-\\frac{2}{(x-8)^2}+C$","$-\\frac{1}{2(x-8)^2}+C$","$-\\frac{1}{2x^2}+C$","$-\\frac{1}{3(x-8)^4}+C$","$\\ln(x-8)+C$"],"k":1},{"n":179,"q":"$\\int \\frac{dx}{\\sqrt{3x+4}}$ интегралын есептеңіз","o":["$\\frac{\\sqrt{3x+4}}{3}+C$","$\\sqrt x+C$","$\\frac{2\\sqrt{3x+4}}{3}+C$","$\\frac{2\\sqrt{x+4}}{3}+C$","$2\\sqrt{3+4}+C$"],"k":2},{"n":180,"q":"$\\int \\sin4x\\,dx$ интегралын есептеңіз","o":["$-\\cos4x+C$","$-\\cos x+C$","$-\\frac{1}{4}\\cos4x+C$","$\\frac{1}{4}\\sin4x+C$","$\\sin4x+C$"],"k":2},{"n":181,"q":"$\\int \\cos4x\\,dx$ интегралын есептеңіз","o":["$\\frac{1}{4}\\sin4x+C$","$\\sin4x+C$","$-\\frac{1}{4}\\cos4x+C$","$-\\cos4x+C$","$\\sin x+C$"],"k":0},{"n":182,"q":"$\\int \\frac{dx}{\\cos^25x}$ интегралын есептеңіз","o":["$-\\frac{1}{5}\\operatorname{ctg}5x+C$","$\\operatorname{tg}5x+C$","$-\\operatorname{ctg}5x+C$","$\\frac{1}{5}\\operatorname{tg}5x+C$","$\\sin5x+C$"],"k":3},{"n":183,"q":"$\\int \\frac{dx}{\\sin^25x}$ интегралын есептеңіз","o":["$\\frac{1}{5}\\operatorname{tg}5x+C$","$\\operatorname{tg}5x+C$","$-\\operatorname{ctg}5x+C$","$-\\frac{1}{5}\\operatorname{ctg}5x+C$","$-\\cos5x+C$"],"k":3},{"n":184,"q":"$\\int \\operatorname{tg}3x\\,dx$ интегралын есептеңіз","o":["$\\frac{1}{3}\\sin3x+C$","$-\\frac{1}{3}\\ln|\\cos3x|+C$","$-\\ln|\\cos3x|+C$","$\\ln|\\sin3x|+C$","$\\frac{1}{3}\\ln|\\sin3x|+C$"],"k":1},{"n":185,"q":"$\\int \\operatorname{ctg}3x\\,dx$ интегралын есептеңіз","o":["$\\frac{1}{3}\\ln|\\sin3x|+C$","$\\frac{1}{3}\\ln|\\cos3x|+C$","$\\ln|\\sin3x|+C$","$\\ln|\\cos3x|+C$","$\\frac{1}{3}\\sin3x+C$"],"k":0},{"n":186,"q":"$\\int 2^{3x+4}dx$ интегралын есептеңіз","o":["$\\frac{2^{3x+4}}{3}+C$","$\\frac{2^{3x+4}}{3\\cdot\\ln2}+C$","$\\frac{2^{3x+4}}{\\ln2}+C$","$\\frac{2^{3x+4}}{2}+C$","$\\frac{2^{3x+4}}{\\ln3}+C$"],"k":1},{"n":187,"q":"$\\int e^{5x}dx$ интегралын есептеңіз","o":["$e^{5x}+C$","$e^{5x}+x^2+C$","$\\frac{1}{5}e^{5x}+C$","$e^x+x+C$","$5e^{5x}+C$"],"k":2},{"n":188,"q":"$\\int \\frac{dx}{4x+7}$ интегралын есептеңіз","o":["$\\ln|4x+7|+C$","$\\frac{1}{4}\\ln x+C$","$\\frac{1}{4}\\ln|4x+7|+C$","$\\ln x+C$","$4\\ln|4x+7|+C$"],"k":2},{"n":189,"q":"$\\int \\frac{dx}{25+x^2}$ интегралын есептеңіз","o":["$\\frac{1}{5}\\operatorname{arctg}\\frac x5+C$","$\\frac{25}{x^3}+C$","$\\operatorname{arctg}\\frac{x}{25}+C$","$\\arcsin\\frac x5+C$","$-\\frac{1}{2}\\ln|x^2-5|+C$"],"k":0},{"n":190,"q":"$\\int \\frac{dx}{x^2-5}$ интегралын есептеңіз","o":["$\\frac{1}{2}\\ln\\left|\\frac{x-\\sqrt5}{x+\\sqrt5}\\right|+C$","$\\frac{1}{10}\\ln\\left|\\frac{x-\\sqrt5}{x+\\sqrt5}\\right|+C$","$\\frac{1}{2\\sqrt5}\\ln\\left|\\frac{x-\\sqrt5}{x+\\sqrt5}\\right|+C$","$\\ln\\left|\\frac{x-\\sqrt5}{x+\\sqrt5}\\right|+C$","$2\\ln\\left|\\frac{x-\\sqrt5}{x+\\sqrt5}\\right|+C$"],"k":2},{"n":191,"q":"$\\int \\frac{dx}{\\sqrt{10-x^2}}$ интегралын есептеңіз","o":["$\\sqrt{10-x^2}+C$","$\\ln\\left|x+\\sqrt{x^2-10}\\right|+C$","$\\ln\\left|x+\\sqrt{10-x^2}\\right|+C$","$\\arcsin\\frac{x}{\\sqrt{10}}+C$","$\\arcsin\\frac{x}{10}+C$"],"k":3},{"n":192,"q":"$\\int \\frac{dx}{\\sqrt{x^2+11}}$ интегралын есептеңіз","o":["$\\ln\\left|x+\\sqrt{x^2+11}\\right|+C$","$\\sqrt{x^2+11}+C$","$\\arcsin\\frac{x}{\\sqrt{11}}+C$","$-\\sqrt{x^2+11}+C$","$\\frac{1}{11}\\sin11x+C$"],"k":0},{"n":193,"q":"$\\displaystyle\\int_{0}^{4}\\frac{dx}{x+1}$ интегралын есептеңіз","o":["$\\ln5-1$","$-\\ln5$","$1-\\ln5$","$\\ln5+1$","$\\ln5$"],"k":4},{"n":194,"q":"$\\displaystyle\\int_{3}^{5}\\frac{dx}{x-2}$ интегралын есептеңіз","o":["$\\ln2$","$\\ln6$","$\\ln3$","$\\ln5$","$\\ln4$"],"k":2},{"n":195,"q":"$\\displaystyle\\int_{4}^{11}\\frac{dx}{\\sqrt{x+5}}$ интегралын есептеңіз","o":["$1$","$3$","$4$","$2$","$5$"],"k":3},{"n":196,"q":"$\\displaystyle\\int_{8}^{20}\\frac{dx}{\\sqrt{x-4}}$ интегралын есептеңіз","o":["$1$","$3$","$4$","$2$","$5$"],"k":2},{"n":197,"q":"$\\displaystyle\\int_{0}^{1}\\frac{dx}{x^2+1}$ интегралын есептеңіз","o":["$\\frac{\\pi}{4}$","$\\frac{\\pi}{2}$","$\\frac{\\pi}{6}$","$\\pi$","$4\\pi$"],"k":0},{"n":198,"q":"$\\displaystyle\\int_{0}^{1}\\frac{dx}{\\sqrt{1-x^2}}$ интегралын есептеңіз","o":["$\\frac{\\pi}{4}$","$\\frac{\\pi}{2}$","$\\frac{\\pi}{6}$","$\\pi$","$4\\pi$"],"k":1},{"n":199,"q":"$\\displaystyle\\int_{\\pi/4}^{\\pi/2}\\frac{dx}{\\sin^2x}$ интегралын есептеңіз","o":["$2$","$3$","$1$","$4$","$5$"],"k":2},{"n":200,"q":"$\\displaystyle\\int_{0}^{\\pi/4}\\frac{dx}{\\cos^2x}$ интегралын есептеңіз","o":["$2$","$3$","$4$","$5$","$1$"],"k":4}];
+
+const TEST_SIZE = 40, TEST_MS = 60*60*1000, LETTERS = ['A','B','C','D','E'];
+const KS = 'mt_session_v1', KT = 'mt_theme_v1', KM = 'mt_mode_v1';
+const $app = document.getElementById('app');
+let S = null;           // состояние сессии
+let timerId = null;
+let resFilter = 'all';
+
+/* ---------- хранилище ---------- */
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function save(){ if(S) lsSet(KS, JSON.stringify(S)); }
+function loadSession(){
+  try{
+    const s = JSON.parse(lsGet(KS)||'null');
+    if(s && s.v===1 && (s.phase==='test'||s.phase==='result') && Array.isArray(s.ids) && s.ids.every(id=>BANK.some(b=>b.n===id))) return s;
+  }catch(e){}
+  return null;
+}
+function getTheme(){ return lsGet(KT)==='dark' ? 'dark' : 'light'; }
+function setTheme(t){ document.documentElement.setAttribute('data-theme',t); lsSet(KT,t); }
+function getMode(){ return lsGet(KM)==='end' ? 'end' : 'instant'; }
+
+/* ---------- язык интерфейса (по умолчанию — казахский) ----------
+   Тексты задач и вариантов ответов остаются на языке документа. */
+const KL = 'mt_lang_v1';
+let LANG = lsGet(KL)==='ru' ? 'ru' : 'kk';
+function setLang(l){ LANG=(l==='ru'?'ru':'kk'); lsSet(KL,LANG); }
+const NOTES_KK = {158:'Құжатта B нұсқасы «ctg 4x − 7x/sin²7x» деп жазылған (шартта ctg 7x) — құжаттағы қате болуы мүмкін; эталон өзгеріссіз қалдырылды (B).'};
+const I18N = {
+ kk:{
+  title:'Математика 1 — сынақ емтиханының тренажері',
+  setupTitle:'Математика 1 — сынақ емтиханы', setupSub:'Эталондық жауаптары бар құжаттағы тапсырмалар банкі негізіндегі тренажер.',
+  factBank:n=>`Банк: ${n} тапсырма`, factTest:n=>`Тестте: ${n} кездейсоқ`, factTime:'Уақыт: 60 минут',
+  lang:'Тіл', modeLabel:'Тексеру режимі', modeInstant:'Бірден', modeInstantD:'Жауапты растағаннан кейін дұрыстығы бірден көрсетіледі',
+  modeEnd:'Соңында', modeEndD:'Нәтиже мен талдау тек тест аяқталғаннан кейін',
+  themeLabel:'Безендіру тақырыбы', themeLight:'Ашық', themeLightD:'Бежі фон, жасыл екпіндер', themeDark:'Қараңғы', themeDarkD:'Қою жасыл фон',
+  notice:'Құжатта әр тапсырманың 5 жауап нұсқасы (A–E) бар, сондықтан тестте бәрі 5 көрсетіледі. Құжаттағы тапсырманың бастапқы нөмірі әр сұрақтың жанында тұр. Жауап нұсқалары араластырылады, дұрыс жауап құжаттағы эталон бойынша анықталады. Тапсырмалар мәтіні құжаттағыдай қазақ тілінде қалады.',
+  shortBank:(a,b)=>`Банкте ${a} тапсырмадан аз — тестке барлық ${b} тапсырма кіреді.`,
+  start:'Тестті бастау', timerAria:'Қалған уақыт', results:'Қорытынды',
+  answered:(d,n)=>`Жауап берілді: ${d} / ${n}`, chkInstant:'бірден тексеру', chkEnd:'соңында тексеру',
+  newTitle:'Жаңа кездейсоқ таңдау', newLong:'Жаңа кездейсоқ тест', newShort:'Жаңа тест', themeBtn:'Тақырыпты ауыстыру',
+  newQ:'Жаңа кездейсоқ тест бастаймыз ба?', newQText:n=>`${n} тапсырмадан тұратын жаңа таңдау жасалады. Ағымдағы прогресс пен таймер тасталады.`, newYes:'Жаңасын бастау',
+  cancel:'Бас тарту', yes:'Иә',
+  right:'Дұрыс', wrongRef:l=>`Қате. Эталондық жауап: ${l}`,
+  qOf:(i,n)=>`${i}-сұрақ / ${n}`, srcTitle:'Тапсырманың бастапқы құжаттағы нөмірі', srcNum:n=>`Құжаттағы № ${n}`,
+  prev:'Артқа', next:'Алға', confirm:'Растау', nav:'Навигация', qLabel:i=>`${i}-сұрақ`,
+  lgAns:'жауап берілген', lgSkip:'өткізілген', lgNew:'ашылмаған', lgCur:'ағымдағы', finish:'Тестті аяқтау',
+  finQ:'Тестті аяқтаймыз ба?', finLeft:n=>`Жауапсыз қалған тапсырмалар: ${n}. Олар қате деп есептеледі.`, finAll:'Барлық тапсырмаға жауап берілді. Қорытындыға өтеміз бе?', finYes:'Аяқтау',
+  bOk:'дұрыс', bBad:'қате', bSkip:'жауапсыз', yourAns:'Сіздің жауабыңыз', noAns:'жауап жоқ', refAns:'Эталондық жауап', inDoc:l=>`құжатта — ${l} нұсқасы`,
+  outOf:n=>`/ ${n}`, sRight:'Дұрыс', sWrong:'Қате', sSkip:'Жауапсыз', sTime:'Уақыт', timeUp:'уақыт бітті',
+  fAll:'Барлығы', fWrong:'Қателер мен өткізілгендер', fOk:'Дұрыс жауаптар', emptyCat:'Бұл санатта тапсырма жоқ.'
+ },
+ ru:{
+  title:'Математика 1 — тренажёр пробного экзамена',
+  setupTitle:'Математика 1 — пробный экзамен', setupSub:'Тренажёр на основе банка задач из документа с эталонными ответами.',
+  factBank:n=>`Банк: ${n} задач`, factTest:n=>`В тесте: ${n} случайных`, factTime:'Время: 60 минут',
+  lang:'Язык', modeLabel:'Режим проверки', modeInstant:'Сразу', modeInstantD:'Правильность показывается после подтверждения ответа',
+  modeEnd:'В конце', modeEndD:'Результаты и разбор — только после завершения теста',
+  themeLabel:'Тема оформления', themeLight:'Светлая', themeLightD:'Бежевый фон, зелёные акценты', themeDark:'Тёмная', themeDarkD:'Тёмно-зелёный фон',
+  notice:'В документе у каждой задачи 5 вариантов ответа (A–E), поэтому в тесте показываются все 5. Исходный номер задачи из документа указан рядом с каждым вопросом. Варианты ответов перемешиваются, правильный ответ определяется по эталону документа. Тексты задач остаются на языке документа (казахском).',
+  shortBank:(a,b)=>`В банке меньше ${a} задач — в тест войдут все ${b}.`,
+  start:'Начать тест', timerAria:'Осталось времени', results:'Итоги',
+  answered:(d,n)=>`Отвечено ${d} из ${n}`, chkInstant:'проверка сразу', chkEnd:'проверка в конце',
+  newTitle:'Новая случайная выборка', newLong:'Новый случайный тест', newShort:'Новый тест', themeBtn:'Сменить тему',
+  newQ:'Новый случайный тест?', newQText:n=>`Будет сформирована новая выборка из ${n} задач. Текущий прогресс и таймер будут сброшены.`, newYes:'Начать новый',
+  cancel:'Отмена', yes:'Да',
+  right:'Верно', wrongRef:l=>`Неверно. Эталонный ответ: ${l}`,
+  qOf:(i,n)=>`Вопрос ${i} из ${n}`, srcTitle:'Номер задачи в исходном документе', srcNum:n=>`№ ${n} в документе`,
+  prev:'Назад', next:'Далее', confirm:'Подтвердить', nav:'Навигация', qLabel:i=>`Вопрос ${i}`,
+  lgAns:'отвечен', lgSkip:'пропущен', lgNew:'не открыт', lgCur:'текущий', finish:'Завершить тест',
+  finQ:'Завершить тест?', finLeft:n=>`Без ответа осталось задач: ${n}. Они будут засчитаны как неверные.`, finAll:'Все задачи отвечены. Перейти к итогам?', finYes:'Завершить',
+  bOk:'верно', bBad:'неверно', bSkip:'без ответа', yourAns:'Ваш ответ', noAns:'нет ответа', refAns:'Эталонный ответ', inDoc:l=>`в документе — вариант ${l}`,
+  outOf:n=>`из ${n}`, sRight:'Верно', sWrong:'Неверно', sSkip:'Без ответа', sTime:'Время', timeUp:'время вышло',
+  fAll:'Все', fWrong:'Ошибки и пропуски', fOk:'Верные', emptyCat:'В этой категории задач нет.'
+ }
+};
+function t(k,...a){ const v=I18N[LANG][k]; return typeof v==='function'?v(...a):v; }
+
+/* ---------- утилиты ---------- */
+const byN = new Map(BANK.map(q=>[q.n,q]));
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function fmt(ms){ ms=Math.max(0,ms); const s=Math.ceil(ms/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0'); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderMath(el){
+  if(window.renderMathInElement){
+    try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false}); }catch(e){}
+  }
+}
+window.addEventListener('load',()=>{ renderMath($app); });
+/* если KaTeX ещё не загрузился к моменту отрисовки — дорисуем, когда загрузится */
+(function waitKatex(n){ if(window.renderMathInElement) return renderMath($app); if(n<80) setTimeout(()=>waitKatex(n+1),250); })(0);
+
+function q(i){ return byN.get(S.ids[i]); }
+function dispOpts(i){ // варианты в перемешанном порядке: [{text, orig}]
+  const Q=q(i), perm=S.perm[i];
+  return perm.map(orig=>({text:Q.o[orig], orig}));
+}
+function correctPos(i){ return S.perm[i].indexOf(q(i).k); }
+function stateOf(i){
+  const a=S.ans[i];
+  if(a==null) return S.visited[i] ? 'skipped' : 'new';
+  return 'answered';
+}
+function isRight(i){ return S.ans[i]===correctPos(i); }
+
+/* ---------- новый тест ---------- */
+function newTest(mode){
+  const all = BANK.map(b=>b.n);
+  const size = Math.min(TEST_SIZE, all.length);
+  const ids = shuffle(all).slice(0,size);
+  S = { v:1, phase:'test', mode, ids,
+        perm: ids.map(()=>shuffle([0,1,2,3,4])),
+        ans: ids.map(()=>null), done: ids.map(()=>false), visited: ids.map((_,i)=>i===0),
+        cur:0, startAt:Date.now(), endAt:Date.now()+TEST_MS, finishedAt:null, short: all.length<TEST_SIZE };
+  resFilter='all'; save(); startTimer(); render(); window.scrollTo(0,0);
+}
+function finish(auto){
+  if(!S||S.phase!=='test') return;
+  S.phase='result'; S.finishedAt=Math.min(Date.now(),S.endAt); S.auto=!!auto;
+  stopTimer(); save(); resFilter='all'; render(); window.scrollTo(0,0);
+}
+
+/* ---------- таймер ---------- */
+function startTimer(){ stopTimer(); tick(); timerId=setInterval(tick,500); }
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+function tick(){
+  if(!S||S.phase!=='test') return;
+  const left=S.endAt-Date.now();
+  if(left<=0){ finish(true); return; }
+  const el=document.getElementById('timer');
+  if(el){ el.textContent=fmt(left); el.classList.toggle('low', left<5*60*1000); }
+}
+
+/* ---------- модальное окно (alert/confirm в песочнице недоступны) ---------- */
+function ask(title,text,yes){
+  return new Promise(res=>{
+    const m=document.getElementById('modal');
+    document.getElementById('mTitle').textContent=title;
+    document.getElementById('mText').textContent=text;
+    const Y=document.getElementById('mYes'), N=document.getElementById('mNo');
+    Y.textContent=yes||t('yes'); N.textContent=t('cancel');
+    const close=v=>{ m.classList.remove('open'); Y.onclick=N.onclick=null; m.onclick=null; res(v); };
+    Y.onclick=()=>close(true); N.onclick=()=>close(false); m.onclick=e=>{ if(e.target===m) close(false); };
+    m.classList.add('open'); Y.focus();
+  });
+}
+
+/* ---------- отрисовка ---------- */
+function render(){
+  document.documentElement.setAttribute('data-theme',getTheme());
+  document.documentElement.lang = LANG;
+  document.title = t('title');
+  if(!S) renderSetup(); else if(S.phase==='test') renderTest(); else renderResult();
+  renderMath($app);
+}
+function qNote(Q){ return Q.note ? (LANG==='kk' && NOTES_KK[Q.n] ? NOTES_KK[Q.n] : Q.note) : ''; }
+function langSwitch(cls){
+  return `<div class="langsw ${cls||''}" role="group" aria-label="${t('lang')}">
+    <button data-lang="kk" class="${LANG==='kk'?'on':''}">ҚАЗ</button><button data-lang="ru" class="${LANG==='ru'?'on':''}">РУС</button></div>`;
+}
+function bindLang(){
+  $app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ setLang(b.dataset.lang); render(); });
+}
+
+function renderSetup(){
+  const mode=getMode(), theme=getTheme(), size=Math.min(TEST_SIZE,BANK.length);
+  $app.innerHTML=`
+  <div class="wrap"><div class="card setup">
+    <h1>${t('setupTitle')}</h1>
+    <p class="sub">${t('setupSub')}</p>
+    <div class="facts">
+      <span class="pill">${t('factBank',BANK.length)}</span>
+      <span class="pill">${t('factTest',size)}</span>
+      <span class="pill">${t('factTime')}</span>
+    </div>
+    <div class="group"><div class="label">${t('lang')}</div>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="lang" value="kk" ${LANG==='kk'?'checked':''}><span class="box"><b>Қазақша</b><span>Интерфейс қазақ тілінде</span></span></label>
+        <label class="choice"><input type="radio" name="lang" value="ru" ${LANG==='ru'?'checked':''}><span class="box"><b>Русский</b><span>Интерфейс на русском языке</span></span></label>
+      </div></div>
+    <div class="group"><div class="label">${t('modeLabel')}</div>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="mode" value="instant" ${mode==='instant'?'checked':''}><span class="box"><b>${t('modeInstant')}</b><span>${t('modeInstantD')}</span></span></label>
+        <label class="choice"><input type="radio" name="mode" value="end" ${mode==='end'?'checked':''}><span class="box"><b>${t('modeEnd')}</b><span>${t('modeEndD')}</span></span></label>
+      </div></div>
+    <div class="group"><div class="label">${t('themeLabel')}</div>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="theme" value="light" ${theme==='light'?'checked':''}><span class="box"><b>☀ ${t('themeLight')}</b><span>${t('themeLightD')}</span></span></label>
+        <label class="choice"><input type="radio" name="theme" value="dark" ${theme==='dark'?'checked':''}><span class="box"><b>☾ ${t('themeDark')}</b><span>${t('themeDarkD')}</span></span></label>
+      </div></div>
+    <div class="notice">${t('notice')}${BANK.length<TEST_SIZE?' '+t('shortBank',TEST_SIZE,BANK.length):''}</div>
+    <button class="btn start" id="startBtn">${t('start')}</button>
+  </div></div>`;
+  $app.querySelectorAll('input[name=lang]').forEach(r=>r.onchange=()=>{ setLang(r.value); render(); });
+  $app.querySelectorAll('input[name=theme]').forEach(r=>r.onchange=()=>{ setTheme(r.value); });
+  $app.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{ lsSet(KM,r.value); });
+  document.getElementById('startBtn').onclick=()=>{ const m=$app.querySelector('input[name=mode]:checked').value; lsSet(KM,m); newTest(m); };
+}
+
+function topBar(inTest){
+  const done=S.ans.filter(a=>a!=null).length, n=S.ids.length;
+  return `<div class="bar"><div class="in">
+    ${inTest?`<div class="timer" id="timer" aria-label="${t('timerAria')}">${fmt(S.endAt-Date.now())}</div>`:`<div class="pill">${t('results')}</div>`}
+    <div class="prog"><div class="t"><span>${t('answered',done,n)}</span><span>${inTest?(S.mode==='instant'?t('chkInstant'):t('chkEnd')):''}</span></div>
+      <div class="track"><div class="fill" style="width:${done/n*100}%"></div></div></div>
+    <button class="btn ghost small" id="newBtn" title="${t('newTitle')}">↻ <span class="lg">${t('newLong')}</span><span class="sm">${t('newShort')}</span></button>
+    ${langSwitch('inbar')}
+    <button class="iconbtn" id="themeBtn" aria-label="${t('themeBtn')}">${getTheme()==='dark'?'☀':'☾'}</button>
+  </div></div>`;
+}
+function bindBar(){
+  bindLang();
+  document.getElementById('themeBtn').onclick=()=>{ setTheme(getTheme()==='dark'?'light':'dark'); render(); };
+  document.getElementById('newBtn').onclick=async()=>{
+    const ok=await ask(t('newQ'),t('newQText',Math.min(TEST_SIZE,BANK.length)),t('newYes'));
+    if(ok) newTest(S.mode);
+  };
+}
+
+function renderTest(){
+  const i=S.cur, Q=q(i), opts=dispOpts(i), n=S.ids.length;
+  const locked = S.mode==='instant' && S.done[i];
+  const cp=correctPos(i);
+  const optHtml=opts.map((o,p)=>{
+    let cls='opt';
+    if(locked){ if(p===cp) cls+=' ok'; else if(S.ans[i]===p) cls+=' bad'; }
+    else if(S.ans[i]===p) cls+=' sel';
+    return `<button class="${cls}" data-p="${p}" ${locked?'disabled':''}><span class="let">${LETTERS[p]}</span><span class="txt">${o.text}</span></button>`;
+  }).join('');
+  let fb='';
+  if(locked){
+    fb = isRight(i) ? `<div class="fb ok">✓ ${t('right')}</div>`
+                    : `<div class="fb bad">✗ ${t('wrongRef',LETTERS[cp])}</div>`;
+  }
+  const canConfirm = S.mode==='instant' && !S.done[i] && S.ans[i]!=null;
+  const nt=qNote(Q);
+  $app.innerHTML = topBar(true) + `
+  <div class="wrap"><div class="layout">
+    <section class="card q" aria-live="polite">
+      <div class="qhead"><div class="qnum">${t('qOf',i+1,n)}</div><div class="src" title="${t('srcTitle')}">${t('srcNum',Q.n)}</div></div>
+      <p class="qtext">${Q.q}</p>
+      <div class="opts" id="opts">${optHtml}</div>
+      ${fb}
+      ${nt?`<div class="warn">⚠ ${esc(nt)}</div>`:''}
+      <div class="actions">
+        <button class="btn ghost" id="prev" ${i===0?'disabled':''}>← ${t('prev')}</button>
+        ${S.mode==='instant'?`<button class="btn" id="confirm" ${canConfirm?'':'disabled'}>${t('confirm')}</button>`:''}
+        <span class="grow"></span>
+        <button class="btn ghost" id="next" ${i===n-1?'disabled':''}>${t('next')} →</button>
+      </div>
+    </section>
+    <aside class="card side">
+      <h3>${t('nav')}</h3>
+      <div class="grid" id="grid">${S.ids.map((_,k)=>{
+        let c='cell '+stateOf(k);
+        if(S.mode==='instant' && S.done[k]) c=c.replace('answered', isRight(k)?'right':'wrong');
+        if(k===i) c+=' current';
+        return `<button class="${c}" data-i="${k}" aria-label="${t('qLabel',k+1)}">${k+1}</button>`;
+      }).join('')}</div>
+      <div class="legend"><span><i class="a"></i>${t('lgAns')}</span><span><i class="s"></i>${t('lgSkip')}</span><span><i></i>${t('lgNew')}</span><span><i class="c"></i>${t('lgCur')}</span></div>
+      <div class="sidebtns"><button class="btn" id="finishBtn">${t('finish')}</button></div>
+    </aside>
+  </div></div>`;
+  bindBar();
+  $app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.p));
+  $app.querySelectorAll('.cell').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+  document.getElementById('prev').onclick=()=>go(i-1);
+  document.getElementById('next').onclick=()=>go(i+1);
+  const cf=document.getElementById('confirm'); if(cf) cf.onclick=confirmAnswer;
+  document.getElementById('finishBtn').onclick=askFinish;
+  tick();
+}
+function go(k){
+  if(k<0||k>=S.ids.length) return;
+  S.cur=k; S.visited[k]=true; save(); render();
+  const c=document.querySelector('.cell.current'); if(c&&c.scrollIntoView) c.scrollIntoView({block:'nearest'});
+  if(window.innerWidth<900) window.scrollTo({top:0,behavior:'smooth'});
+}
+function pick(p){
+  const i=S.cur; if(S.mode==='instant' && S.done[i]) return;
+  S.ans[i]=p; save(); render();
+}
+function confirmAnswer(){
+  const i=S.cur; if(S.ans[i]==null||S.done[i]) return;
+  S.done[i]=true; save(); render();
+}
+async function askFinish(){
+  const left=S.ans.filter(a=>a==null).length;
+  const ok=await ask(t('finQ'), left?t('finLeft',left):t('finAll'), t('finYes'));
+  if(ok) finish(false);
+}
+
+function renderResult(){
+  const n=S.ids.length;
+  let right=0, wrong=0, skip=0;
+  for(let i=0;i<n;i++){ if(S.ans[i]==null) skip++; else if(isRight(i)) right++; else wrong++; }
+  const pct=Math.round(right/n*1000)/10, spent=(S.finishedAt||Date.now())-S.startAt;
+  const list=[];
+  for(let i=0;i<n;i++){
+    const st = S.ans[i]==null?'skip':(isRight(i)?'ok':'bad');
+    if(resFilter==='wrong' && st==='ok') continue;
+    if(resFilter==='ok' && st!=='ok') continue;
+    const Q=q(i), opts=dispOpts(i), cp=correctPos(i), ua=S.ans[i], nt=qNote(Q);
+    const doc=p=>LETTERS[opts[p].orig];
+    list.push(`<article class="card item">
+      <div class="top"><div><b>${t('qLabel',i+1)}</b> <span class="src">${t('srcNum',Q.n)}</span></div>
+        <span class="badge ${st}">${st==='ok'?'✓ '+t('bOk'):st==='bad'?'✗ '+t('bBad'):'— '+t('bSkip')}</span></div>
+      <div class="qtext" style="font-size:16px;margin:0">${Q.q}</div>
+      <div class="ans">
+        <div class="row"><span class="k">${t('yourAns')}</span><span class="v">${ua==null?'<i>'+t('noAns')+'</i>':`<b>${LETTERS[ua]})</b> ${opts[ua].text} <span class="doc">(${t('inDoc',doc(ua))})</span>`}</span></div>
+        <div class="row"><span class="k">${t('refAns')}</span><span class="v"><b>${LETTERS[cp]})</b> ${opts[cp].text} <span class="doc">(${t('inDoc',doc(cp))})</span></span></div>
+      </div>
+      ${nt?`<div class="warn">⚠ ${esc(nt)}</div>`:''}
+    </article>`);
+  }
+  $app.innerHTML = topBar(false) + `
+  <div class="wrap">
+    <section class="card res">
+      <div class="ring" style="--p:${pct}"><div>${pct}%</div></div>
+      <div class="score">${right}<small> ${t('outOf',n)}</small></div>
+      <div class="stats">
+        <span class="pill">${t('sRight')}: ${right}</span><span class="pill">${t('sWrong')}: ${wrong}</span><span class="pill">${t('sSkip')}: ${skip}</span>
+        <span class="pill">${t('sTime')}: ${fmt(spent)}${S.auto?' ('+t('timeUp')+')':''}</span>
+      </div>
+      <button class="btn" id="again">${t('newLong')}</button>
+    </section>
+    <div class="filters">
+      <button class="chip ${resFilter==='all'?'on':''}" data-f="all">${t('fAll')} (${n})</button>
+      <button class="chip ${resFilter==='wrong'?'on':''}" data-f="wrong">${t('fWrong')} (${wrong+skip})</button>
+      <button class="chip ${resFilter==='ok'?'on':''}" data-f="ok">${t('fOk')} (${right})</button>
+    </div>
+    ${list.join('')||'<div class="card item">'+t('emptyCat')+'</div>'}
+  </div>`;
+  bindBar();
+  document.getElementById('again').onclick=()=>newTest(S.mode);
+  $app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ resFilter=c.dataset.f; render(); });
+}
+
+/* ---------- клавиатура ---------- */
+document.addEventListener('keydown',e=>{
+  if(!S||S.phase!=='test'||document.getElementById('modal').classList.contains('open')) return;
+  if(e.target.closest&&e.target.closest('button')&&e.key==='Enter') return;
+  if(e.key==='ArrowRight') go(S.cur+1);
+  else if(e.key==='ArrowLeft') go(S.cur-1);
+  else if(/^[a-eA-E]$/.test(e.key)) pick('abcde'.indexOf(e.key.toLowerCase()));
+  else if(/^[1-5]$/.test(e.key)) pick(+e.key-1);
+  else if(e.key==='Enter' && S.mode==='instant') confirmAnswer();
+});
+
+/* ---------- запуск ---------- */
+setTheme(getTheme());
+S=loadSession();
+if(S){ if(S.phase==='test'){ if(S.endAt<=Date.now()){ S.phase='result'; S.finishedAt=S.endAt; S.auto=true; save(); } else startTimer(); } }
+render();
+</script>
+</body>
+</html>
